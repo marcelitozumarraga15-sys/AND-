@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Del Gen a la Proteína · Marcelo Zumarraga</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: radial-gradient(circle at 20% 20%, #1a0033, #0d1b2a 50%, #001a24);
+    color: #fff; min-height: 100vh; padding: 10px;
+  }
+  h1 { text-align: center; font-size: 1.5em; margin-bottom: 2px;
+    background: linear-gradient(90deg,#00e5ff,#ff6ec7,#ffeb3b);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; font-weight: 900;
+    filter: drop-shadow(0 0 10px #00e5ff66);
+  }
+  .credit {
+    text-align: center; font-size: 0.72em; color: #ffd54f;
+    letter-spacing: 1.5px; margin-bottom: 8px; font-weight: bold;
+    text-shadow: 0 0 10px #ffd54f88;
+  }
+  .controls { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  button {
+    background: linear-gradient(135deg,#00e5ff,#0091ea); color: #002;
+    border: none; padding: 8px 16px; border-radius: 22px;
+    font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 0.82em;
+    box-shadow: 0 3px 10px #00e5ff55, inset 0 1px 2px #ffffff88;
+  }
+  button:hover:not(:disabled) { transform: scale(1.07); box-shadow: 0 0 18px #00e5ff, inset 0 1px 2px #ffffff88; }
+  button:disabled { background: #444 !important; color: #888 !important; cursor: not-allowed; transform: none; box-shadow: none; }
+  button.active { background: linear-gradient(135deg,#ffeb3b,#ff9800); box-shadow: 0 0 18px #ffeb3b; }
+
+  #layout { display: flex; gap: 10px; max-width: 1320px; margin: 0 auto; align-items: flex-start; }
+  #stage {
+    position: relative; flex: 1; height: 660px;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(255,110,199,0.08), transparent 30%),
+      radial-gradient(circle at 85% 85%, rgba(0,229,255,0.08), transparent 30%),
+      radial-gradient(circle at 50% 50%, #0a2536, #041521 90%);
+    border-radius: 20px; overflow: hidden;
+    border: 3px solid #00e5ff99; box-shadow: 0 0 40px #00e5ff55, inset 0 0 80px #00e5ff11;
+    min-width: 0;
+  }
+
+  /* ===== NÚCLEO ===== */
+  #nucleus {
+    position: absolute; left: 1.5%; top: 3%; width: 44%; height: 64%;
+    border: 4px solid #ff6ec7;
+    border-radius: 48% 48% 42% 42% / 52% 52% 46% 46%;
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255,110,199,0.32), rgba(120,0,80,0.18) 55%, transparent 80%),
+      radial-gradient(circle at 70% 70%, rgba(255,192,220,0.15), transparent 50%);
+    box-shadow: inset 0 0 80px #ff6ec788, inset 0 0 20px #ff6ec7aa, 0 0 30px #ff6ec777;
+  }
+  #nucleus::before {
+    content: ''; position: absolute; inset: 6px;
+    border: 2px dashed rgba(255,110,199,0.5);
+    border-radius: 48% 48% 42% 42% / 52% 52% 46% 46%;
+    pointer-events: none;
+  }
+  #nucleus::after {
+    content: ''; position: absolute; inset: 14px;
+    border: 1px solid rgba(255,192,220,0.35);
+    border-radius: 48% 48% 42% 42% / 52% 52% 46% 46%;
+    pointer-events: none;
+  }
+  #nucleus .zone-label {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg,#ff6ec7,#c2185b); color: #fff;
+    padding: 3px 16px; border-radius: 11px; font-weight: 900; font-size: 0.75em;
+    letter-spacing: 1.5px; box-shadow: 0 0 18px #ff6ec7, inset 0 1px 2px #ffffff88;
+    border: 1px solid #fff;
+  }
+
+  /* ===== CITOPLASMA ===== */
+  #cytoplasm {
+    position: absolute; left: 0; top: 68%; width: 100%; height: 32%;
+    background: linear-gradient(180deg, rgba(0,180,180,0.12), rgba(0,80,120,0.32));
+    border-top: 2px dashed #26c6da;
+    box-shadow: inset 0 15px 30px -10px #26c6da44;
+  }
+  #cytoplasm .zone-label {
+    position: absolute; top: 6px; left: 12px;
+    background: linear-gradient(135deg,#26c6da,#0097a7); color: #002;
+    padding: 3px 14px; border-radius: 11px; font-weight: 900; font-size: 0.7em;
+    letter-spacing: 1.2px; box-shadow: 0 0 15px #26c6daaa, inset 0 1px 2px #ffffff88;
+  }
+
+  /* ===== RETÍCULO ENDOPLASMÁTICO ===== */
+  #er {
+    position: absolute; right: 2%; top: 3%; width: 31%; height: 24%;
+    border-radius: 16px;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(38,166,154,0.25), transparent 55%),
+      radial-gradient(circle at 70% 70%, rgba(0,137,123,0.25), transparent 55%),
+      linear-gradient(135deg, rgba(0,77,64,0.65), rgba(0,105,92,0.45));
+    border: 2px solid #4db6ac;
+    opacity: 0.55; transition: opacity 0.6s, box-shadow 0.6s, filter 0.6s;
+    overflow: hidden;
+    filter: saturate(0.8);
+  }
+  #er .er-membrane {
+    position: absolute; border: 2.5px solid #26a69a; border-radius: 50%;
+    background:
+      linear-gradient(180deg, rgba(128,203,196,0.35) 0%, rgba(0,105,92,0.45) 100%);
+    box-shadow: inset 0 0 10px #004d4088, 0 0 8px #26a69a66;
+  }
+  #er .er-membrane::before {
+    content: ''; position: absolute; inset: 3px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(178,223,219,0.4), transparent 60%);
+    pointer-events: none;
+  }
+  #er .ribosoma-er {
+    position: absolute; width: 6px; height: 6px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #d1c4e9, #673ab7);
+    border: 0.5px solid #fff;
+    box-shadow: 0 0 5px #b39ddb;
+  }
+  #er .er-lumen {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(178,223,219,0.25), transparent 70%);
+    pointer-events: none;
+  }
+  #er.active {
+    opacity: 1; filter: saturate(1.3);
+    box-shadow: 0 0 30px #4db6ac, inset 0 0 25px #26a69a55, 0 0 60px #26a69a44;
+  }
+  /* ETIQUETA CORREGIDA: Dentro del recuadro, no se corta */
+  #er .zone-label {
+    position: absolute; 
+    top: 8px; 
+    left: 8px;
+    background: linear-gradient(135deg,#4db6ac,#00796b); 
+    color: #fff;
+    padding: 4px 10px; 
+    border-radius: 8px;
+    font-weight: 900; 
+    font-size: 0.65em;
+    letter-spacing: 0.5px;
+    box-shadow: 0 0 12px #4db6ac, inset 0 1px 2px #ffffff88;
+    z-index: 25;
+    border: 1.5px solid #fff;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px #00000088;
+  }
+
+  /* ===== APARATO DE GOLGI ===== */
+  #golgi {
+    position: absolute; right: 2%; top: 30%; width: 31%; height: 21%;
+    opacity: 0.55; transition: opacity 0.6s, box-shadow 0.6s, filter 0.6s;
+    border-radius: 14px;
+    background:
+      radial-gradient(ellipse at center, rgba(255,152,0,0.18), transparent 70%),
+      radial-gradient(circle at 50% 50%, rgba(255,183,77,0.10), transparent 60%);
+    filter: saturate(0.8);
+  }
+  #golgi.active { opacity: 1; filter: saturate(1.3); box-shadow: 0 0 30px #ffb74daa, 0 0 60px #ff980055; }
+  /* ETIQUETA CORREGIDA: Dentro del recuadro */
+  #golgi .zone-label {
+    position: absolute; 
+    top: 8px; 
+    left: 8px;
+    background: linear-gradient(135deg,#ffb74d,#ef6c00); 
+    color: #fff;
+    padding: 4px 10px; 
+    border-radius: 8px;
+    font-weight: 900; 
+    font-size: 0.65em;
+    letter-spacing: 0.5px;
+    box-shadow: 0 0 12px #ffb74d, inset 0 1px 2px #ffffff88;
+    z-index: 25;
+    border: 1.5px solid #fff;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px #00000088;
+  }
+  .golgi-cisterna {
+    position: absolute; height: 13px;
+    border-radius: 50% / 100% 100% 0 0;
+    background:
+      radial-gradient(ellipse at 50% 0%, #ffe0b2 0%, #ffb74d 35%, #ef6c00 85%, #bf360c 100%);
+    border: 1.5px solid #fff3e0;
+    box-shadow:
+      0 0 10px #ffb74d88,
+      inset 0 -3px 5px #bf360c66,
+      inset 0 3px 4px #ffe0b2aa;
+    left: 0; right: 0;
+  }
+  .golgi-cisterna::after {
+    content: ''; position: absolute; left: 15%; right: 15%; top: 2px; height: 2px;
+    background: linear-gradient(90deg, transparent, #fff8e1aa, transparent);
+    border-radius: 2px;
+  }
+  .golgi-vesicula {
+    position: absolute; width: 10px; height: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff8e1, #ffb300 60%, #ef6c00);
+    border: 1px solid #fff;
+    box-shadow: 0 0 8px #ffb74d, inset 0 1px 2px #ffffffcc;
+  }
+
+  #mitochondria {
+    position: absolute; right: 36%; top: 74%; width: 66px; height: 32px;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse at 30% 30%, #ffab91, #bf360c 80%);
+    border: 2px solid #ffab91;
+    opacity: 0.75;
+    font-size: 0.42em; text-align: center; line-height: 32px; color: #fff; font-weight: bold;
+    box-shadow: 0 0 12px #ff8a6588, inset 0 0 10px #4e1300aa;
+  }
+  #mitochondria::before {
+    content: ''; position: absolute; inset: 4px;
+    border-radius: 50%;
+    background: repeating-linear-gradient(90deg, transparent 0 4px, #ffccbc44 4px 5px);
+  }
+
+  /* Cromatina e histonas */
+  #chromatin {
+    position: absolute; left: 5%; top: 14%; width: 36%; height: 14px;
+    display: flex; gap: 3px; opacity: 0; transition: opacity 0.5s; z-index: 4;
+  }
+  .histone {
+    width: 19px; height: 19px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #a1887f, #4e342e);
+    border: 1px solid #fff;
+    font-size: 0.42em; text-align: center; line-height: 19px; color: #fff;
+    transition: 0.5s; box-shadow: 0 0 6px #8d6e63aa, inset 0 1px 2px #ffffff55;
+  }
+  .histone.loose {
+    background: radial-gradient(circle at 30% 30%, #a5d6a7, #2e7d32);
+    transform: scale(1.22) translateY(-3px);
+    box-shadow: 0 0 14px #66bb6a, inset 0 1px 2px #ffffff88;
+  }
+  .signal-wave {
+    position: absolute; left: -40px; top: 8%; font-size: 1.8em; opacity: 0;
+    transition: opacity 0.5s; z-index: 15; filter: drop-shadow(0 0 10px #ffeb3b);
+  }
+  .signal-wave.show { opacity: 1; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1) rotate(0);} 50%{transform:scale(1.35) rotate(15deg);} }
+
+  /* ADN */
+  .dna-strand {
+    position: absolute; left: 5%; top: 30%; width: 38%; display: flex; gap: 2px;
+    flex-wrap: wrap; transition: all 0.8s; z-index: 3;
+  }
+  .base {
+    width: 15px; height: 15px; border-radius: 4px;
+    font-size: 0.6em; text-align: center; line-height: 15px;
+    color: #000; font-weight: 900; transition: 0.3s; flex-shrink: 0;
+    box-shadow: 0 2px 4px #0008, inset 0 1px 1px #ffffff55;
+    border: 0.5px solid #00000033;
+  }
+  .A { background: linear-gradient(135deg,#ff8a80,#d50000); color:#fff; }
+  .T { background: linear-gradient(135deg,#ffe082,#ff8f00); }
+  .G { background: linear-gradient(135deg,#a5d6a7,#2e7d32); color:#fff; }
+  .C { background: linear-gradient(135deg,#90caf9,#1565c0); color:#fff; }
+  .U { background: linear-gradient(135deg,#ffe082,#ff6f00); }
+
+  #templateStrand {
+    position: absolute; left: 5%; top: 36%; display: flex; gap: 2px;
+    flex-wrap: wrap; width: 38%; opacity: 0; transition: opacity 0.5s; z-index: 3;
+  }
+
+  /* Enzimas */
+  #polymerase {
+    position: absolute; width: 54px; height: 54px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 30%, #fff9c4 0%, #ffeb3b 40%, #f9a825 80%);
+    border: 3px solid #fff;
+    box-shadow: 0 0 22px #ffeb3b, 0 0 45px #ffeb3b66, inset 0 -3px 8px #f57f1788, inset 0 3px 6px #ffffffaa;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.42em; font-weight: 900; color: #3e2000; text-align: center;
+    transition: left 0.12s linear, top 0.4s; z-index: 6; opacity: 0;
+    line-height: 1.1;
+  }
+  #tfBox {
+    position: absolute; left: 8%; top: 22%; display: flex; gap: 3px;
+    opacity: 0; transition: opacity 0.5s; z-index: 5;
+  }
+  .tf {
+    width: 23px; height: 23px; border-radius: 6px;
+    background: radial-gradient(circle at 30% 30%, #e1bee7, #8e24aa);
+    border: 2px solid #fff;
+    font-size: 0.42em; text-align: center; line-height: 19px; color: #fff; font-weight: 900;
+    box-shadow: 0 0 10px #ce93d8, inset 0 1px 2px #ffffffaa;
+  }
+  #tfiid {
+    position: absolute; left: 7%; top: 24%; width: 32px; height: 32px;
+    border-radius: 8px;
+    background: radial-gradient(circle at 30% 30%, #ba68c8, #6a1b9a);
+    border: 2px solid #fff;
+    font-size: 0.36em; text-align: center; line-height: 28px; color: #fff; font-weight: 900;
+    opacity: 0; transition: opacity 0.5s; z-index: 6;
+    box-shadow: 0 0 12px #ab47bc, inset 0 1px 2px #ffffff88;
+  }
+  #promoterLabel {
+    position: absolute; left: 5%; top: 23%; font-size: 0.55em;
+    color: #ce93d8; font-weight: 900; opacity: 0; transition: opacity 0.5s;
+    text-shadow: 0 0 8px #ce93d8;
+  }
+
+  /* ARN */
+  #mrna {
+    position: absolute; display: flex; gap: 2px; flex-wrap: wrap;
+    width: 38%; opacity: 0; transition: opacity 0.5s, left 1s, top 1s; z-index: 4;
+  }
+  #mrna .base { width: 14px; height: 13px; font-size: 0.5em; line-height: 13px; }
+  #cap {
+    position: absolute; padding: 4px 7px; border-radius: 9px;
+    background: radial-gradient(circle at 30% 30%, #fff9c4, #ffb300);
+    color: #3e2000; font-size: 0.55em; font-weight: 900; border: 2px solid #fff;
+    opacity: 0; transition: opacity 0.4s, left 1s, top 1s; z-index: 7;
+    box-shadow: 0 0 12px #ffd54f, inset 0 1px 2px #ffffffcc;
+  }
+
+  /* COLA POLI-A */
+  #poliA {
+    position: absolute; display: flex; gap: 1px;
+    opacity: 0; transition: opacity 0.4s, left 1s, top 1s; z-index: 7;
+    padding: 3px 5px;
+    background: rgba(255,87,34,0.30);
+    border: 2px dashed #ff7043;
+    border-radius: 10px;
+    box-shadow: 0 0 12px #ff704366;
+  }
+  #poliA .base {
+    width: 11px; height: 11px; font-size: 0.45em; line-height: 11px;
+    background: radial-gradient(circle at 30% 30%, #ffab91, #d84315) !important;
+    color: #fff; font-weight: 900;
+    border-radius: 50%; border: 1px solid #fff;
+    box-shadow: 0 0 6px #ff7043, inset 0 1px 1px #ffffff88;
+  }
+
+  #spliceosome {
+    position: absolute; width: 78px; height: 44px; border-radius: 22px;
+    background: radial-gradient(circle at 30% 30%, #f8bbd0, #ad1457);
+    border: 2px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.4em; font-weight: 900; text-align: center; color: #fff;
+    opacity: 0; transition: opacity 0.4s, left 0.3s; z-index: 8;
+    box-shadow: 0 0 18px #f48fb1, inset 0 1px 2px #ffffff88; line-height: 1.1;
+  }
+
+  /* Ribosoma */
+  #ribosome {
+    position: absolute; width: 118px; height: 118px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 25%, #e1bee7 0%, #9575cd 40%, #512da8 80%);
+    border: 4px solid #e1bee7;
+    box-shadow: 0 0 35px #9575cd, inset 0 -6px 20px #311b92, inset 0 6px 20px #d1c4e9aa;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6em; text-align: center; font-weight: 900;
+    opacity: 0; transition: opacity 0.5s; z-index: 3; line-height: 1.1;
+    color: #fff; text-shadow: 0 1px 3px #000;
+  }
+  #ribosome::before {
+    content: ''; position: absolute; top: 8%; left: 12%; width: 42%; height: 34%;
+    background: radial-gradient(ellipse at center, #ffffff77, transparent 70%);
+    border-radius: 50%; pointer-events: none;
+  }
+  #ribosome::after {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    width: 58px; height: 58px; border-radius: 50%;
+    border: 3px dashed #fff; transform: translate(-50%,-50%);
+    animation: spin 8s linear infinite;
+    box-shadow: 0 0 15px #d1c4e9;
+  }
+  @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+  /* ARNt */
+  #trna {
+    position: absolute; width: 42px; height: 42px;
+    border-radius: 50% 50% 8px 8px;
+    background: radial-gradient(circle at 30% 30%, #80cbc4, #00695c 80%);
+    border: 2px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.36em; font-weight: 900; color: #fff; text-align: center;
+    opacity: 0; transition: opacity 0.3s, left 0.3s, top 0.3s; z-index: 9;
+    line-height: 1.1;
+    box-shadow: 0 0 14px #4db6ac, inset 0 -2px 4px #00000066, inset 0 2px 3px #ffffff88;
+  }
+  #trna::after {
+    content: '⏷'; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+    color: #fff; font-size: 0.8em; text-shadow: 0 0 6px #4db6ac;
+  }
+
+  #srp {
+    position: absolute; width: 46px; height: 46px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffab91, #d84315 80%);
+    border: 2px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.36em; font-weight: 900; color: #fff;
+    opacity: 0; transition: opacity 0.4s, left 0.5s, top 0.5s; z-index: 9;
+    box-shadow: 0 0 15px #ff8a65, inset 0 1px 3px #ffffff88;
+  }
+  #translocon {
+    position: absolute; width: 34px; height: 48px; border-radius: 10px;
+    background: linear-gradient(180deg,#80cbc4,#004d40);
+    border: 2px solid #fff;
+    font-size: 0.34em; text-align: center; line-height: 44px; color: #fff; font-weight: 900;
+    opacity: 0; transition: opacity 0.4s; z-index: 6;
+    box-shadow: 0 0 12px #4db6ac, inset 0 1px 3px #ffffff88;
+  }
+
+  /* Proteína */
+  #polypeptide { position: absolute; display: flex; gap: 4px; flex-wrap: wrap; width: 155px; z-index: 2; }
+  .aa {
+    width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff;
+    animation: pop 0.4s ease;
+    box-shadow: 0 0 10px currentColor, inset 0 2px 3px #ffffff88, inset 0 -2px 3px #00000055;
+  }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+  .codon-box {
+    position: absolute; display: flex; gap: 2px; padding: 4px;
+    background: rgba(0,229,255,0.18); border-radius: 9px; border: 2px solid #00e5ff;
+    z-index: 6; opacity: 0; transition: opacity 0.3s;
+    box-shadow: 0 0 15px #00e5ff, inset 0 1px 2px #ffffff55;
+  }
+
+  #pore {
+    position: absolute; left: 44%; top: 34%; width: 24px; height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ff6ec7 30%, #c2185b 80%);
+    opacity: 0; box-shadow: 0 0 25px #ff6ec7, inset 0 1px 3px #ffffff88;
+    transition: opacity 0.5s; z-index: 6;
+    border: 2px solid #fff;
+  }
+  #signalPeptide {
+    position: absolute; width: 16px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff9c4, #fbc02d);
+    border: 2px solid #3e2000;
+    font-size: 0.4em; text-align: center; line-height: 12px; color: #3e2000;
+    font-weight: 900; opacity: 0; transition: opacity 0.4s; z-index: 9;
+    box-shadow: 0 0 12px #ffeb3b, inset 0 1px 1px #ffffff88;
+  }
+
+  #chaperone {
+    position: absolute; width: 60px; height: 60px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #e1bee7, #6a1b9a 80%);
+    border: 3px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.42em; text-align: center; font-weight: 900; color: #fff;
+    opacity: 0; transition: opacity 0.4s; z-index: 5;
+    box-shadow: 0 0 20px #ab47bc, inset 0 1px 3px #ffffff88; line-height: 1.1;
+  }
+  #ubiquitin {
+    position: absolute; width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #f48fb1, #ad1457);
+    border: 2px solid #fff;
+    font-size: 0.4em; text-align: center; line-height: 18px; color: #fff; font-weight: 900;
+    opacity: 0; transition: opacity 0.4s; z-index: 9;
+    box-shadow: 0 0 12px #f06292, inset 0 1px 2px #ffffff88;
+  }
+  #proteasome {
+    position: absolute; width: 82px; height: 60px; border-radius: 14px;
+    background: linear-gradient(180deg,#7986cb,#283593);
+    border: 3px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.42em; font-weight: 900; color: #fff;
+    opacity: 0; transition: opacity 0.4s; z-index: 6;
+    box-shadow: 0 0 20px #5c6bc0, inset 0 1px 3px #ffffff88; line-height: 1.1; text-align: center;
+  }
+  #lysosome {
+    position: absolute; width: 68px; height: 68px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffcc80, #e65100 80%);
+    border: 3px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.4em; font-weight: 900; color: #fff;
+    opacity: 0; transition: opacity 0.4s; z-index: 6;
+    box-shadow: 0 0 20px #ffb74d, inset 0 1px 3px #ffffff88; line-height: 1.1; text-align: center;
+  }
+
+  #phasePanel {
+    width: 250px; flex-shrink: 0;
+    background: linear-gradient(180deg,#0b2536,#061822);
+    border: 2px solid #00e5ff; border-radius: 16px; padding: 10px;
+    font-size: 0.7em; max-height: 660px; overflow-y: auto;
+    box-shadow: 0 0 25px #00e5ff44, inset 0 0 20px #00e5ff11;
+  }
+  #phasePanel h3 {
+    color: #00e5ff; font-size: 1em; margin-bottom: 8px;
+    text-align: center; letter-spacing: 2px; font-weight: 900;
+    text-shadow: 0 0 12px #00e5ff;
+  }
+  #phasePanel .phase-item {
+    padding: 5px 8px; margin: 3px 0; border-radius: 6px;
+    color: #78909c; transition: 0.3s; line-height: 1.25;
+    border-left: 3px solid transparent;
+  }
+  #phasePanel .phase-item.current {
+    color: #00e5ff; font-weight: 900; background: #00e5ff22;
+    border-left-color: #00e5ff; box-shadow: 0 0 12px #00e5ff55;
+  }
+  #phasePanel .phase-item.done { color: #66bb6a; }
+  #phasePanel .phase-item.done::before { content: '✓ '; color:#66bb6a; font-weight:900; }
+
+  #explainBox {
+    position: absolute; bottom: 8px; left: 8px; right: 8px;
+    background: rgba(2,20,30,0.94);
+    border: 2px solid #00e5ff; border-radius: 13px; padding: 9px 13px;
+    font-size: 0.8em; color: #e0f7fa; line-height: 1.42; z-index: 30;
+    box-shadow: 0 0 25px #00e5ff77, inset 0 0 15px #00e5ff11;
+    max-height: 100px; overflow-y: auto;
+  }
+  #explainBox strong { color: #ffeb3b; }
+
+  #status {
+    text-align: center; margin-top: 8px; font-size: 0.9em;
+    color: #00e5ff; min-height: 22px; font-weight: bold;
+    text-shadow: 0 0 12px #00e5ff88; max-width: 1320px;
+    margin-left: auto; margin-right: auto;
+  }
+  .legend {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    margin-top: 5px; font-size: 0.72em; max-width: 1320px;
+    margin-left: auto; margin-right: auto;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; border:1px solid #fff; box-shadow: 0 0 6px currentColor; }
+</style>
+</head>
+<body>
+
+<h1>🧬 Del Gen a la Proteína y su Ciclo de Vida</h1>
+<div class="credit">MODELO DE SIMULACIÓN CREADO POR MARCELO ZUMARRAGA</div>
+
+<div class="controls">
+  <button id="btnStart">▶ Iniciar</button>
+  <button id="btnStep" disabled>⏭ Siguiente fase</button>
+  <button id="btnPause" disabled>⏸ Pausar</button>
+  <button id="btnReset">↺ Reiniciar</button>
+  <button id="btnSpeed">⏩ Velocidad: 1x</button>
+</div>
+
+<div id="layout">
+  <div id="stage">
+    <div id="nucleus"><div class="zone-label">NÚCLEO</div></div>
+    <div id="cytoplasm"><div class="zone-label">CITOPLASMA</div></div>
+    <div id="er"><div class="zone-label">RETÍCULO ENDOPLASMÁTICO</div></div>
+    <div id="golgi"><div class="zone-label">APARATO DE GOLGI</div></div>
+    <div id="mitochondria">MITOCONDRIA</div>
+
+    <div id="chromatin"></div>
+    <div class="signal-wave" id="signalWave">📡</div>
+
+    <div id="promoterLabel">PROMOTOR (caja TATA)</div>
+    <div id="tfBox">
+      <div class="tf">FT</div><div class="tf">FT</div><div class="tf">FT</div>
+    </div>
+    <div id="tfiid">TFIID</div>
+
+    <div class="dna-strand" id="dna"></div>
+    <div id="templateStrand"></div>
+    <div id="polymerase">ARN<br>polimerasa II</div>
+    <div id="pore"></div>
+
+    <div id="mrna"></div>
+    <div id="cap">CAP 5'</div>
+    <div id="poliA"></div>
+    <div id="spliceosome">ESPLICEOSOMA</div>
+
+    <div id="ribosome">RIBOSOMA</div>
+    <div id="trna"></div>
+    <div id="srp">SRP</div>
+    <div id="translocon">TRANSLOCÓN</div>
+    <div id="polypeptide"></div>
+    <div id="codonBox" class="codon-box"></div>
+    <div id="signalPeptide">SP</div>
+
+    <div id="chaperone">Hsp70</div>
+    <div id="ubiquitin">Ub</div>
+    <div id="proteasome">PROTEASOMA</div>
+    <div id="lysosome">LISOSOMA</div>
+
+    <div id="explainBox"><strong>Explicación:</strong> pulsa "Iniciar" para comenzar el recorrido completo desde la señal extracelular hasta la degradación y el reciclaje.</div>
+  </div>
+
+  <div id="phasePanel"><h3>FASES</h3></div>
+</div>
+
+<div id="status">Listo. Pulsa "Iniciar" para comenzar.</div>
+
+<div class="legend">
+  <span><i class="dot A"></i>Adenina</span>
+  <span><i class="dot T"></i>Timina</span>
+  <span><i class="dot G"></i>Guanina</span>
+  <span><i class="dot C"></i>Citosina</span>
+  <span><i class="dot U"></i>Uracilo</span>
+  <span><i class="dot" style="background:#ff7043"></i>Cola poli-A</span>
+  <span><i class="dot" style="background:#ffd54f"></i>Caperuza</span>
+  <span><i class="dot" style="background:#e91e63"></i>Ubiquitina</span>
+</div>
+
+<script>
+/* ============================================================
+   DATOS
+   ============================================================ */
+const dnaSeq = "TACGGATCCTAGCTAGGCATTAA";
+const rnaC = { A:'U', T:'A', G:'C', C:'G' };
+const codonTable = {
+  AUG:'Metionina', UUU:'Fenilalanina', UUC:'Fenilalanina', UUA:'Leucina', UUG:'Leucina',
+  CUU:'Leucina', CUC:'Leucina', CUA:'Leucina', CUG:'Leucina',
+  AUU:'Isoleucina', AUC:'Isoleucina', AUA:'Isoleucina',
+  GUU:'Valina', GUC:'Valina', GUA:'Valina', GUG:'Valina',
+  UCU:'Serina', UCC:'Serina', UCA:'Serina', UCG:'Serina',
+  CCU:'Prolina', CCC:'Prolina', CCA:'Prolina', CCG:'Prolina',
+  ACU:'Treonina', ACC:'Treonina', ACA:'Treonina', ACG:'Treonina',
+  GCU:'Alanina', GCC:'Alanina', GCA:'Alanina', GCG:'Alanina',
+  UAU:'Tirosina', UAC:'Tirosina', UAA:'PARADA', UAG:'PARADA',
+  CAU:'Histidina', CAC:'Histidina', CAA:'Glutamina', CAG:'Glutamina',
+  AAU:'Asparagina', AAC:'Asparagina', AAA:'Lisina', AAG:'Lisina',
+  GAU:'Ácido aspártico', GAC:'Ácido aspártico', GAA:'Ácido glutámico', GAG:'Ácido glutámico',
+  UGU:'Cisteína', UGC:'Cisteína', UGA:'PARADA', UGG:'Triptófano',
+  CGU:'Arginina', CGC:'Arginina', CGA:'Arginina', CGG:'Arginina',
+  AGU:'Serina', AGC:'Serina', AGA:'Arginina', AGG:'Arginina',
+  GGU:'Glicina', GGC:'Glicina', GGA:'Glicina', GGG:'Glicina'
+};
+const mrnaSeq = dnaSeq.split('').map(b => rnaC[b]).join('');
+
+/* ============================================================
+   ELEMENTOS
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+const dnaEl = $('dna'), mrnaEl = $('mrna'), polyEl = $('polypeptide');
+const polEl = $('polymerase'), riboEl = $('ribosome'), trnaEl = $('trna');
+const statusEl = $('status'), codonBox = $('codonBox'), explainBox = $('explainBox');
+const tfBox = $('tfBox'), promoterLabel = $('promoterLabel'), tfiid = $('tfiid');
+const templateStrand = $('templateStrand');
+const capEl = $('cap'), poliAEl = $('poliA'), spliceoEl = $('spliceosome');
+const poreEl = $('pore'), erEl = $('er'), golgiEl = $('golgi'), chapEl = $('chaperone');
+const phasePanel = $('phasePanel');
+const signalWave = $('signalWave'), chromatin = $('chromatin');
+const srpEl = $('srp'), translocon = $('translocon'), signalPeptide = $('signalPeptide');
+const ubEl = $('ubiquitin'), proteasome = $('proteasome'), lysosome = $('lysosome');
+
+const btnStart = $('btnStart'), btnPause = $('btnPause'), btnStep = $('btnStep');
+const btnReset = $('btnReset'), btnSpeed = $('btnSpeed');
+
+/* ============================================================
+   CONSTRUCCIÓN DE ORGÁNULOS DETALLADOS
+   ============================================================ */
+function buildER() {
+  const cisternas = [
+    { l: 6, t: 20, w: 74, h: 50, r: '50% 60% 55% 45%' },
+    { l: 16, t: 28, w: 58, h: 38, r: '50%' },
+    { l: 26, t: 38, w: 46, h: 26, r: '50%' },
+    { l: 36, t: 48, w: 32, h: 16, r: '50%' }
+  ];
+  cisternas.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'er-membrane';
+    d.style.left = c.l + '%'; d.style.top = c.t + '%';
+    d.style.width = c.w + '%'; d.style.height = c.h + '%';
+    d.style.borderRadius = c.r;
+    erEl.appendChild(d);
+  });
+  for (let i = 0; i < 3; i++) {
+    const l = document.createElement('div');
+    l.className = 'er-lumen';
+    l.style.left = (20 + i * 18) + '%';
+    l.style.top = (30 + i * 10) + '%';
+    l.style.width = '18%'; l.style.height = '18%';
+    erEl.appendChild(l);
+  }
+  for (let i = 0; i < 26; i++) {
+    const r = document.createElement('div');
+    r.className = 'ribosoma-er';
+    r.style.left = (4 + Math.random() * 86) + '%';
+    r.style.top = (14 + Math.random() * 74) + '%';
+    erEl.appendChild(r);
+  }
+}
+
+function buildGolgi() {
+  const configs = [
+    { top: 20, height: 15, width: '86%', left: '7%' },
+    { top: 42, height: 17, width: '80%', left: '10%' },
+    { top: 66, height: 15, width: '86%', left: '7%' }
+  ];
+  configs.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'golgi-cisterna';
+    d.style.top = c.top + 'px';
+    d.style.height = c.height + 'px';
+    d.style.width = c.width;
+    d.style.left = c.left;
+    golgiEl.appendChild(d);
+  });
+  for (let i = 0; i < 14; i++) {
+    const v = document.createElement('div');
+    v.className = 'golgi-vesicula';
+    const side = i % 2 === 0 ? 'left' : 'right';
+    v.style.left = side === 'left'
+      ? (2 + Math.random() * 8) + '%'
+      : (88 + Math.random() * 8) + '%';
+    v.style.top = (12 + Math.random() * 78) + '%';
+    const s = 8 + Math.random() * 4;
+    v.style.width = s + 'px'; v.style.height = s + 'px';
+    golgiEl.appendChild(v);
+  }
+  for (let i = 0; i < 4; i++) {
+    const v = document.createElement('div');
+    v.className = 'golgi-vesicula';
+    v.style.left = (20 + Math.random() * 60) + '%';
+    v.style.top = (i < 2 ? -5 : 88) + '%';
+    golgiEl.appendChild(v);
+  }
+}
+
+/* ============================================================
+   FASES
+   ============================================================ */
+const PHASES = [
+  { short: '0. Señal y cromatina' },
+  { short: '1. Activación del gen' },
+  { short: '2. Llega el factor TFIID' },
+  { short: '3. Llega la ARN polimerasa' },
+  { short: '4. Se abre la doble hélice' },
+  { short: '5. Se copia el ADN a ARN' },
+  { short: '6. Termina la copia' },
+  { short: '7. Se pone la caperuza' },
+  { short: '8. Se añade la cola poli-A' },
+  { short: '9. Se cortan los intrones' },
+  { short: '10. Sale del núcleo' },
+  { short: '11. Los ARNt reciben su aminoácido' },
+  { short: '12. Comienza la traducción' },
+  { short: '13. Se alarga la proteína' },
+  { short: '14. Termina la traducción' },
+  { short: '15. Se recicla el ribosoma' },
+  { short: '16. Se pliega la proteína' },
+  { short: '17. Se dirige al retículo' },
+  { short: '18. Viaja al aparato de Golgi' },
+  { short: '19. Llega a su destino' },
+  { short: '20. Cumple su función' },
+  { short: '21. Se mantiene o repara' },
+  { short: '22. Se marca con ubiquitina' },
+  { short: '23. Se degrada' },
+  { short: '24. Se reciclan los aminoácidos' },
+  { short: '25. Se degrada el ARN' }
+];
+
+function buildPhasePanel() {
+  phasePanel.innerHTML = '<h3>FASES</h3>';
+  PHASES.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'phase-item';
+    d.id = 'phase-' + i;
+    d.textContent = p.short;
+    phasePanel.appendChild(d);
+  });
+}
+buildPhasePanel();
+
+function setPhase(i) {
+  document.querySelectorAll('.phase-item').forEach((el, idx) => {
+    el.classList.remove('current', 'done');
+    if (idx < i) el.classList.add('done');
+    if (idx === i) el.classList.add('current');
+  });
+  const cur = $('phase-' + i);
+  if (cur) cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  currentPhaseIndex = i;
+}
+function markPhaseDone(i) {
+  const el = $('phase-' + i);
+  if (el) { el.classList.remove('current'); el.classList.add('done'); }
+}
+function explain(html) {
+  explainBox.innerHTML = '<strong>Explicación:</strong> ' + html;
+}
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+let paused = false, speed = 1, running = false;
+let currentTimer = null, waitingStep = false, phaseResolve = null;
+let currentPhaseIndex = 0;
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+function sleep(ms) {
+  return new Promise(resolve => {
+    const realMs = ms / speed;
+    currentTimer = setTimeout(() => {
+      if (paused) { waitResume().then(resolve); } else { resolve(); }
+    }, realMs);
+  });
+}
+function waitResume() {
+  return new Promise(resolve => {
+    const check = () => { if (!paused) resolve(); else setTimeout(check, 100); };
+    check();
+  });
+}
+function waitForStep() {
+  return new Promise(resolve => {
+    phaseResolve = resolve;
+    waitingStep = true;
+    btnStep.disabled = false;
+    btnStep.classList.add('active');
+  });
+}
+function nextPhase() {
+  if (waitingStep && phaseResolve) {
+    waitingStep = false;
+    btnStep.classList.remove('active');
+    btnStep.disabled = true;
+    const r = phaseResolve; phaseResolve = null;
+    r();
+  }
+}
+
+/* ============================================================
+   CONSTRUCCIÓN
+   ============================================================ */
+function buildDNA() {
+  dnaEl.innerHTML = '';
+  dnaEl.style.left = '5%'; dnaEl.style.top = '30%';
+  dnaEl.style.opacity = 1;
+  dnaEl.style.flexWrap = 'wrap'; dnaEl.style.width = '38%';
+  for (let b of dnaSeq) {
+    const el = document.createElement('div');
+    el.className = 'base ' + b;
+    el.textContent = b;
+    dnaEl.appendChild(el);
+  }
+}
+function buildChromatin() {
+  chromatin.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const h = document.createElement('div');
+    h.className = 'histone';
+    h.textContent = 'H';
+    chromatin.appendChild(h);
+  }
+}
+
+/* ============================================================
+   RESET VISUAL
+   ============================================================ */
+function resetVisuals() {
+  buildDNA();
+  buildChromatin();
+  chromatin.style.opacity = 0;
+  signalWave.classList.remove('show');
+  tfBox.style.opacity = 0; promoterLabel.style.opacity = 0; tfiid.style.opacity = 0;
+  templateStrand.innerHTML = ''; templateStrand.style.opacity = 0;
+  mrnaEl.innerHTML = ''; mrnaEl.style.opacity = 0;
+  mrnaEl.style.left = '5%'; mrnaEl.style.top = '50%';
+  mrnaEl.style.width = '38%';
+  mrnaEl.style.transition = 'opacity 0.5s, left 1s, top 1s';
+  polyEl.innerHTML = '';
+  polyEl.style.left = '30%'; polyEl.style.top = '70%';
+  polyEl.style.opacity = 1;
+  polyEl.style.transition = 'all 1s';
+  polEl.style.opacity = 0; polEl.style.display = 'flex';
+  polEl.innerHTML = 'ARN<br>polimerasa II';
+  polEl.style.left = '9%'; polEl.style.top = '25%';
+  polEl.style.width = '54px'; polEl.style.height = '54px';
+  polEl.style.borderRadius = '50%'; polEl.style.fontSize = '0.42em';
+  polEl.style.color = '#3e2000'; polEl.style.fontWeight = '900';
+  polEl.style.textAlign = 'center'; polEl.style.alignItems = 'center';
+  polEl.style.justifyContent = 'center';
+  polEl.style.transition = 'left 0.12s linear, top 0.4s';
+  capEl.style.opacity = 0; poliAEl.style.opacity = 0; spliceoEl.style.opacity = 0;
+  riboEl.style.opacity = 0; riboEl.style.left = '52%'; riboEl.style.top = '50%';
+  riboEl.style.transform = 'scale(1) rotate(0)';
+  trnaEl.style.opacity = 0; codonBox.style.opacity = 0;
+  poreEl.style.opacity = 0;
+  erEl.classList.remove('active'); golgiEl.classList.remove('active');
+  chapEl.style.opacity = 0;
+  srpEl.style.opacity = 0; translocon.style.opacity = 0; signalPeptide.style.opacity = 0;
+  ubEl.style.opacity = 0; proteasome.style.opacity = 0; lysosome.style.opacity = 0;
+  dnaEl.style.transform = 'translateY(0)';
+  document.querySelectorAll('.histone').forEach(h => { h.classList.remove('loose'); h.textContent = 'H'; });
+}
+
+function reset() {
+  clearTimeout(currentTimer);
+  paused = false; running = false; waitingStep = false; phaseResolve = null;
+  speed = 1; btnSpeed.textContent = '⏩ Velocidad: 1x';
+  btnStart.disabled = false; btnPause.disabled = true; btnStep.disabled = true;
+  btnPause.textContent = '⏸ Pausar';
+  btnStep.classList.remove('active');
+  resetVisuals();
+  document.querySelectorAll('.phase-item').forEach(el => el.classList.remove('current','done'));
+  currentPhaseIndex = 0;
+  explain('pulsa "Iniciar" para comenzar el recorrido completo desde la señal extracelular hasta la degradación y el reciclaje.');
+  statusEl.textContent = 'Listo. Pulsa "Iniciar" para comenzar.';
+}
+
+/* ============================================================
+   MOTOR PRINCIPAL
+   ============================================================ */
+const faseFuncs = [
+  fase0, fase1, fase2, fase3, fase4, fase5, fase6, fase7, fase8, fase9,
+  fase10, fase11, fase12, fase13, fase14, fase15, fase16, fase17, fase18,
+  fase19, fase20, fase21, fase22, fase23, fase24, fase25
+];
+
+async function startSim() {
+  if (running) return;
+  running = true;
+  btnStart.disabled = true; btnPause.disabled = false;
+  try {
+    for (let i = currentPhaseIndex; i < faseFuncs.length; i++) {
+      await faseFuncs[i]();
+      currentPhaseIndex = i + 1;
+    }
+    statusEl.textContent = '🎉 Ciclo completo finalizado. ¡Proteína degradada y componentes reciclados!';
+    explain('El ciclo cerró: los aminoácidos vuelven al fondo común y el ARN mensajero fue degradado. Todo listo para empezar de nuevo.');
+    btnStart.disabled = false; btnPause.disabled = true; btnStep.disabled = true;
+  } catch(e) { console.error(e); }
+  running = false;
+}
+
+/* ============================================================
+   FASES
+   ============================================================ */
+async function fase0() {
+  setPhase(0);
+  statusEl.textContent = '⓪ Una señal llega a la célula.';
+  explain('Llega una hormona o factor de crecimiento. Esto activa factores de transcripción y las histonas se acetilan, aflojando la cromatina para dejar el gen accesible.');
+  signalWave.classList.add('show');
+  await sleep(1200);
+  chromatin.style.opacity = 1;
+  const hist = chromatin.querySelectorAll('.histone');
+  hist.forEach((h, i) => {
+    setTimeout(() => { h.classList.add('loose'); h.textContent = 'Ac'; }, 200 * i);
+  });
+  await sleep(1800);
+  await waitForStep();
+  markPhaseDone(0);
+}
+
+async function fase1() {
+  setPhase(1);
+  statusEl.textContent = '① Se activa el gen.';
+  explain('Los factores de transcripción se unen a la región promotora (caja TATA). Esto marca el punto exacto donde empieza el gen.');
+  signalWave.classList.remove('show');
+  promoterLabel.style.opacity = 1;
+  tfBox.style.opacity = 1;
+  tfBox.querySelectorAll('.tf').forEach((tf, i) => {
+    tf.style.transform = 'translateY(0)'; tf.style.opacity = 0;
+    setTimeout(() => { tf.style.transition = 'all 0.3s'; tf.style.opacity = 1; }, 200 * (i+1));
+  });
+  await sleep(1600);
+  await waitForStep();
+  markPhaseDone(1);
+}
+
+async function fase2() {
+  setPhase(2);
+  statusEl.textContent = '② Llega el factor TFIID.';
+  explain('El factor TFIID (con su subunidad TBP) reconoce la caja TATA y recluta al resto de factores, formando el complejo de preiniciación completo.');
+  tfiid.style.opacity = 1;
+  tfiid.style.left = '5%'; tfiid.style.top = '26%';
+  await sleep(1600);
+  await waitForStep();
+  markPhaseDone(2);
+}
+
+async function fase3() {
+  setPhase(3);
+  statusEl.textContent = '③ Llega la ARN polimerasa II.';
+  explain('La ARN polimerasa II se une al promotor junto con los factores de transcripción, formando el complejo de iniciación.');
+  polEl.style.opacity = 1;
+  polEl.style.left = '9%'; polEl.style.top = '25%';
+  polEl.style.transform = 'translate(-50%,-50%)';
+  await sleep(1200);
+  await waitForStep();
+  markPhaseDone(3);
+}
+
+async function fase4() {
+  setPhase(4);
+  statusEl.textContent = '④ Se abre la doble hélice.';
+  explain('La ARN polimerasa separa las dos cadenas de ADN y deja expuesta la cadena molde que servirá de plantilla.');
+  templateStrand.innerHTML = '';
+  templateStrand.style.flexWrap = 'wrap'; templateStrand.style.width = '38%';
+  for (let b of dnaSeq) {
+    const el = document.createElement('div');
+    el.className = 'base ' + rnaC[b];
+    el.textContent = rnaC[b];
+    templateStrand.appendChild(el);
+  }
+  templateStrand.style.left = '5%'; templateStrand.style.top = '36%';
+  templateStrand.style.opacity = 0;
+  await sleep(300);
+  dnaEl.style.transform = 'translateY(-10px)';
+  templateStrand.style.opacity = 1;
+  await sleep(1200);
+  await waitForStep();
+  markPhaseDone(4);
+}
+
+async function fase5() {
+  setPhase(5);
+  statusEl.textContent = '⑤ Se copia el ADN a ARN mensajero.';
+  explain('La polimerasa lee la cadena molde en dirección 3\'→5\' y construye el ARN en dirección 5\'→3\', añadiendo ribonucleótidos complementarios (A-U, T-A, C-G, G-C). No hay timina: se usa uracilo.');
+  mrnaEl.style.opacity = 1;
+  mrnaEl.style.left = '5%'; mrnaEl.style.top = '44%';
+  mrnaEl.innerHTML = '';
+  mrnaEl.style.flexWrap = 'wrap'; mrnaEl.style.width = '38%';
+  for (let i = 0; i < dnaSeq.length; i++) {
+    const dnaBase = dnaSeq[i];
+    const rnaBase = rnaC[dnaBase];
+    const baseEl = dnaEl.children[i];
+    const stageRect = stage.getBoundingClientRect();
+    const baseRect = baseEl.getBoundingClientRect();
+    const x = baseRect.left - stageRect.left + baseRect.width/2;
+    const y = baseRect.top - stageRect.top + 30;
+    polEl.style.left = x + 'px';
+    polEl.style.top = y + 'px';
+    const el = document.createElement('div');
+    el.className = 'base';
+    el.style.background = { A:'linear-gradient(135deg,#a5d6a7,#2e7d32)', U:'linear-gradient(135deg,#ffe082,#ff6f00)', G:'linear-gradient(135deg,#ef9a9a,#b71c1c)', C:'linear-gradient(135deg,#90caf9,#0d47a1)' }[rnaBase];
+    el.textContent = rnaBase;
+    mrnaEl.appendChild(el);
+    statusEl.textContent = `⑤ Añadiendo ${rnaBase} (complementario de ${dnaBase})... ${i+1}/${dnaSeq.length}`;
+    await sleep(220);
+  }
+  await waitForStep();
+  markPhaseDone(5);
+}
+
+async function fase6() {
+  setPhase(6);
+  statusEl.textContent = '⑥ Termina la copia: se libera el pre-ARN.';
+  explain('La ARN polimerasa llega a una señal de terminación, se separa del ADN y libera el transcrito primario o pre-ARN mensajero.');
+  polEl.style.opacity = 0;
+  dnaEl.style.transform = 'translateY(0)';
+  templateStrand.style.opacity = 0;
+  mrnaEl.style.transition = 'all 1s';
+  mrnaEl.style.left = '6%'; mrnaEl.style.top = '46%';
+  await sleep(1000);
+  mrnaEl.querySelectorAll('.base').forEach((b, i) => {
+    if (i >= 6 && i < 10) { b.style.background = '#555'; b.style.textDecoration = 'line-through'; b.dataset.intron = '1'; }
+  });
+  statusEl.textContent = '⑥ Pre-ARN liberado (los intrones están en gris).';
+  await sleep(1500);
+  await waitForStep();
+  markPhaseDone(6);
+}
+
+async function fase7() {
+  setPhase(7);
+  statusEl.textContent = '⑦ Se coloca la caperuza protectora.';
+  explain('Se añade una guanina modificada (7-metilguanosina) al extremo 5\'. Protege al ARN y ayuda al ribosoma a reconocerlo.');
+  mrnaEl.style.left = '6%'; mrnaEl.style.top = '46%';
+  capEl.style.opacity = 1;
+  capEl.style.left = '4%'; capEl.style.top = '42%';
+  await sleep(1400);
+  await waitForStep();
+  markPhaseDone(7);
+}
+
+async function fase8() {
+  setPhase(8);
+  statusEl.textContent = '⑧ Se añade la cola poli-A (adeninas).';
+  explain('Se agrega una secuencia de adeninas (cola poli-A) al extremo 3\'. Da estabilidad al ARN mensajero y facilita su salida del núcleo.');
+  poliAEl.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const d = document.createElement('div');
+    d.className = 'base'; d.textContent = 'A';
+    poliAEl.appendChild(d);
+  }
+  poliAEl.style.left = '38%'; poliAEl.style.top = '44%';
+  poliAEl.style.opacity = 1;
+  await sleep(1500);
+  await waitForStep();
+  markPhaseDone(8);
+}
+
+async function fase9() {
+  setPhase(9);
+  statusEl.textContent = '⑨ El espliceosoma corta los intrones.';
+  explain('El espliceosoma corta los intrones (secuencias no codificantes) y empalma los exones (codificantes). Resultado: ARN maduro.');
+  spliceoEl.style.opacity = 1;
+  spliceoEl.style.left = '15%'; spliceoEl.style.top = '42%';
+  await sleep(1000);
+  const bases = mrnaEl.querySelectorAll('.base');
+  for (let i = 0; i < bases.length; i++) {
+    if (bases[i].dataset.intron === '1') {
+      bases[i].style.transition = 'all 0.6s';
+      bases[i].style.transform = 'translateY(30px)';
+      bases[i].style.opacity = 0;
+    }
+  }
+  spliceoEl.style.left = '24%';
+  await sleep(1300);
+  const matureSeq = mrnaSeq.slice(0,6) + mrnaSeq.slice(10);
+  mrnaEl.innerHTML = '';
+  mrnaEl.style.width = '32%';
+  for (let b of matureSeq) {
+    const el = document.createElement('div');
+    el.className = 'base';
+    el.style.background = { A:'linear-gradient(135deg,#a5d6a7,#2e7d32)', U:'linear-gradient(135deg,#ffe082,#ff6f00)', G:'linear-gradient(135deg,#ef9a9a,#b71c1c)', C:'linear-gradient(135deg,#90caf9,#0d47a1)' }[b];
+    el.textContent = b;
+    mrnaEl.appendChild(el);
+  }
+  spliceoEl.style.opacity = 0;
+  statusEl.textContent = '⑨ ARN maduro listo (solo exones).';
+  await sleep(1100);
+  await waitForStep();
+  markPhaseDone(9);
+}
+
+async function fase10() {
+  setPhase(10);
+  statusEl.textContent = '⑩ El ARN maduro sale del núcleo.';
+  explain('El ARN mensajero maduro atraviesa los poros nucleares hacia el citoplasma, con ayuda de proteínas transportadoras.');
+  poreEl.style.opacity = 1;
+  mrnaEl.style.transition = 'all 1.6s ease';
+  mrnaEl.style.left = '46%'; mrnaEl.style.top = '40%';
+  capEl.style.transition = 'all 1.6s ease';
+  capEl.style.left = '44%'; capEl.style.top = '36%';
+  poliAEl.style.transition = 'all 1.6s ease';
+  poliAEl.style.left = '80%'; poliAEl.style.top = '40%';
+  await sleep(1700);
+  mrnaEl.style.left = '50%'; mrnaEl.style.top = '62%';
+  capEl.style.left = '48%'; capEl.style.top = '58%';
+  poliAEl.style.left = '82%'; poliAEl.style.top = '62%';
+  poreEl.style.opacity = 0;
+  statusEl.textContent = '⑩ ARN mensajero en el citoplasma.';
+  await sleep(900);
+  await waitForStep();
+  markPhaseDone(10);
+}
+
+async function fase11() {
+  setPhase(11);
+  statusEl.textContent = '⑪ Los ARNt reciben su aminoácido (aminoacilación).';
+  explain('Cada ARNt es como un taxi que debe llevar un aminoácido concreto. Una enzima une el aminoácido correcto a su ARNt gastando energía (ATP). Así el ribosoma tendrá los "ladrillos" listos para construir la proteína.');
+  for (let i = 0; i < 3; i++) {
+    trnaEl.style.opacity = 1;
+    trnaEl.style.transition = 'all 0.4s';
+    trnaEl.style.left = (36 + i*6) + '%';
+    trnaEl.style.top = '60%';
+    trnaEl.style.background = ['radial-gradient(circle at 30% 30%,#80cbc4,#00695c 80%)','radial-gradient(circle at 30% 30%,#ce93d8,#6a1b9a 80%)','radial-gradient(circle at 30% 30%,#f48fb1,#ad1457 80%)'][i];
+    trnaEl.innerHTML = 'ARNt<br>+ aminoácido';
+    await sleep(700);
+  }
+  trnaEl.style.opacity = 0;
+  await sleep(400);
+  await waitForStep();
+  markPhaseDone(11);
+}
+
+async function fase12() {
+  setPhase(12);
+  statusEl.textContent = '⑫ Comienza la traducción: se arma el ribosoma.';
+  explain('La subunidad pequeña del ribosoma se une a la caperuza 5\', se desplaza hasta el codón de inicio AUG, llega el ARNt iniciador con metionina (anticodón UAC) y se une la subunidad grande.');
+  mrnaEl.style.transition = 'all 0.8s';
+  mrnaEl.style.left = '50%'; mrnaEl.style.top = '58%';
+  mrnaEl.style.width = '40%';
+  capEl.style.transition = 'all 0.8s';
+  capEl.style.left = '48%'; capEl.style.top = '54%';
+  poliAEl.style.transition = 'all 0.8s';
+  poliAEl.style.left = '86%'; poliAEl.style.top = '58%';
+  await sleep(600);
+  riboEl.style.opacity = 1;
+  riboEl.style.left = '52%'; riboEl.style.top = '56%';
+  await sleep(900);
+  trnaEl.style.opacity = 1;
+  trnaEl.style.left = '47%'; trnaEl.style.top = '48%';
+  trnaEl.innerHTML = 'Metionina<br><span style="font-size:0.75em">(UAC)</span>';
+  trnaEl.style.background = 'radial-gradient(circle at 30% 30%,#80cbc4,#00695c 80%)';
+  await sleep(1000);
+  polyEl.style.left = '52%'; polyEl.style.top = '68%';
+  const aa0 = document.createElement('div');
+  aa0.className = 'aa'; aa0.style.background = '#ff7043';
+  polyEl.appendChild(aa0);
+  trnaEl.style.opacity = 0;
+  await sleep(700);
+  await waitForStep();
+  markPhaseDone(12);
+}
+
+async function fase13() {
+  setPhase(13);
+  statusEl.textContent = '⑬ Se alarga la cadena de aminoácidos.';
+  explain('Por cada codón: un ARNt con anticodón complementario entra al sitio A del ribosoma, se forma el enlace peptídico (peptidil transferasa) y el ribosoma transloca tres nucleótidos (A→P→E).');
+  const matureSeq = mrnaSeq.slice(0,6) + mrnaSeq.slice(10);
+  const codons = [];
+  for (let i = 0; i + 2 < matureSeq.length; i += 3) codons.push(matureSeq.substr(i,3));
+  const startLeft = 50, endLeft = 15;
+  for (let ci = 1; ci < codons.length; ci++) {
+    const codon = codons[ci];
+    const aaName = codonTable[codon] || '?';
+    if (aaName === 'PARADA') break;
+    codonBox.style.opacity = 1;
+    codonBox.innerHTML = '';
+    const curLeft = startLeft - (startLeft-endLeft)*(ci/(codons.length-1||1));
+    codonBox.style.left = `calc(${curLeft}% - 10px)`;
+    codonBox.style.top = '50%';
+    for (let b of codon) {
+      const el = document.createElement('div');
+      el.className = 'base';
+      el.style.background = { A:'linear-gradient(135deg,#a5d6a7,#2e7d32)', U:'linear-gradient(135deg,#ffe082,#ff6f00)', G:'linear-gradient(135deg,#ef9a9a,#b71c1c)', C:'linear-gradient(135deg,#90caf9,#0d47a1)' }[b];
+      el.textContent = b;
+      codonBox.appendChild(el);
+    }
+    trnaEl.style.opacity = 1;
+    trnaEl.style.transition = 'all 0.4s';
+    const anticodon = codon.split('').map(b => rnaC[b]).join('');
+    trnaEl.innerHTML = aaName + '<br><span style="font-size:0.7em">' + anticodon + '</span>';
+    trnaEl.style.left = '47%'; trnaEl.style.top = '48%';
+    trnaEl.style.background = ['radial-gradient(circle at 30% 30%,#80cbc4,#00695c 80%)','radial-gradient(circle at 30% 30%,#ce93d8,#6a1b9a 80%)','radial-gradient(circle at 30% 30%,#f48fb1,#ad1457 80%)','radial-gradient(circle at 30% 30%,#9fa8da,#283593 80%)'][ci%4];
+    statusEl.textContent = `⑬ Codón ${ci+1}: ${codon} → llega ${aaName}`;
+    await sleep(550);
+    const progress = ci / (codons.length-1 || 1);
+    const newLeft = startLeft - (startLeft-endLeft)*progress;
+    mrnaEl.style.transition = 'all 0.5s';
+    mrnaEl.style.left = newLeft + '%';
+    riboEl.style.transition = 'all 0.5s';
+    riboEl.style.left = (newLeft + 6) + '%';
+    capEl.style.left = (newLeft - 2) + '%';
+    poliAEl.style.left = (newLeft + 38) + '%';
+    const aa = document.createElement('div');
+    aa.className = 'aa';
+    const colors = ['#ff7043','#ffca28','#66bb6a','#42a5f5','#ab47bc','#26a69a','#ec407a'];
+    aa.style.background = colors[ci % colors.length];
+    polyEl.appendChild(aa);
+    trnaEl.style.opacity = 0;
+    await sleep(450);
+  }
+  codonBox.style.opacity = 0;
+  await waitForStep();
+  markPhaseDone(13);
+}
+
+async function fase14() {
+  setPhase(14);
+  statusEl.textContent = '⑭ Termina la traducción: se libera la proteína.';
+  explain('El ribosoma llega a un codón de parada (UAA, UAG o UGA). Ningún ARNt lo reconoce; los factores de liberación se unen y sueltan la cadena de aminoácidos.');
+  riboEl.style.transition = 'all 1s';
+  riboEl.style.opacity = 0;
+  mrnaEl.style.opacity = 0;
+  capEl.style.opacity = 0;
+  poliAEl.style.opacity = 0;
+  polyEl.style.transition = 'all 1s';
+  polyEl.style.left = '30%'; polyEl.style.top = '62%';
+  statusEl.textContent = '⑭ Proteína liberada en el citoplasma.';
+  await sleep(1400);
+  await waitForStep();
+  markPhaseDone(14);
+}
+
+async function fase15() {
+  setPhase(15);
+  statusEl.textContent = '⑮ Se recicla el ribosoma.';
+  explain('Las dos subunidades del ribosoma se separan y quedan listas para reutilizarse en otra traducción. Es un ahorro de energía para la célula.');
+  riboEl.style.opacity = 0.6;
+  riboEl.style.transform = 'scale(1.15) rotate(20deg)';
+  await sleep(1200);
+  riboEl.style.opacity = 0;
+  riboEl.style.transform = 'scale(1) rotate(0)';
+  await sleep(500);
+  await waitForStep();
+  markPhaseDone(15);
+}
+
+async function fase16() {
+  setPhase(16);
+  statusEl.textContent = '⑯ Se pliega la proteína.';
+  explain('La chaperona Hsp70 protege la cadena naciente; las chaperoninas (Hsp60) ayudan a plegarla. En el retículo participan BiP, calnexina y la enzima PDI (puentes disulfuro). Si falla el plegamiento, la proteína se marca con ubiquitina y se degrada en el proteasoma.');
+  chapEl.style.opacity = 1;
+  chapEl.textContent = 'Hsp70';
+  chapEl.style.left = '25%'; chapEl.style.top = '62%';
+  polyEl.style.transition = 'all 1.2s';
+  polyEl.style.left = '30%'; polyEl.style.top = '50%';
+  await sleep(1400);
+  const aas = polyEl.querySelectorAll('.aa');
+  aas.forEach((aa, i) => {
+    const ang = (i / aas.length) * Math.PI * 2;
+    aa.style.transition = 'all 0.8s';
+    aa.style.transform = `translate(${Math.cos(ang)*22}px, ${Math.sin(ang)*22}px)`;
+  });
+  await sleep(1400);
+  await waitForStep();
+  markPhaseDone(16);
+}
+
+async function fase17() {
+  setPhase(17);
+  statusEl.textContent = '⑰ La proteína se dirige al retículo endoplasmático.';
+  explain('En proteínas secretadas o de membrana, la partícula SRP reconoce el péptido señal, lleva el ribosoma al retículo endoplasmático rugoso y la cadena entra por el translocón. La peptidasa señal corta el péptido.');
+  erEl.classList.add('active');
+  signalPeptide.style.opacity = 1;
+  signalPeptide.style.left = '33%'; signalPeptide.style.top = '48%';
+  await sleep(600);
+  srpEl.style.opacity = 1;
+  srpEl.style.left = '33%'; srpEl.style.top = '42%';
+  await sleep(800);
+  translocon.style.opacity = 1;
+  translocon.style.left = '82%'; translocon.style.top = '18%';
+  polyEl.style.transition = 'all 1.4s';
+  polyEl.style.left = '78%'; polyEl.style.top = '18%';
+  srpEl.style.left = '78%'; srpEl.style.top = '12%';
+  await sleep(1600);
+  signalPeptide.style.opacity = 0;
+  srpEl.style.opacity = 0;
+  translocon.style.opacity = 0;
+  statusEl.textContent = '⑰ Péptido señal cortado; proteína dentro del retículo.';
+  await sleep(1000);
+  await waitForStep();
+  markPhaseDone(17);
+}
+
+async function fase18() {
+  setPhase(18);
+  statusEl.textContent = '⑱ La proteína viaja al aparato de Golgi.';
+  explain('La proteína sale del retículo en vesículas recubiertas de COPII y viaja hasta el aparato de Golgi, donde se modifica y se empaqueta.');
+  erEl.classList.remove('active');
+  golgiEl.classList.add('active');
+  polyEl.style.transition = 'all 1.6s';
+  polyEl.style.left = '80%'; polyEl.style.top = '34%';
+  await sleep(1600);
+  statusEl.textContent = '⑱ Proteína en el Golgi, lista para empaquetarse.';
+  await sleep(700);
+  await waitForStep();
+  markPhaseDone(18);
+}
+
+async function fase19() {
+  setPhase(19);
+  statusEl.textContent = '⑲ La proteína llega a su destino y se activa.';
+  explain('La proteína llega a su destino (citoplasma, membrana, exterior, lisosoma, núcleo...) gracias a señales de direccionamiento. Se activa por corte proteolítico (zimógenos como la proinsulina), unión a cofactores (hemo, zinc, hierro) o ensamblaje de subunidades (como la hemoglobina).');
+  polyEl.style.transition = 'all 1.6s';
+  polyEl.style.left = '80%'; polyEl.style.top = '58%';
+  await sleep(1600);
+  const aas = polyEl.querySelectorAll('.aa');
+  aas.forEach((aa, i) => {
+    aa.style.transition = 'all 0.5s';
+    if (i % 3 === 0) aa.style.boxShadow = '0 0 14px #00e5ff, inset 0 2px 3px #ffffff88';
+    if (i % 4 === 0) aa.style.background = '#ffd54f';
+  });
+  await sleep(1000);
+  await waitForStep();
+  markPhaseDone(19);
+}
+
+async function fase20() {
+  setPhase(20);
+  statusEl.textContent = '⑳ La proteína cumple su función y se regula.';
+  explain('La proteína cumple su función (enzima, estructural, transporte, señalización, defensa o reguladora). La célula la enciende y apaga sin sintetizar otra nueva: fosforilación y desfosforilación, retroalimentación negativa y moduladores alostéricos.');
+  const aas = polyEl.querySelectorAll('.aa');
+  for (let i = 0; i < aas.length; i++) {
+    if (i % 2 === 0) {
+      aas[i].style.transition = 'all 0.5s';
+      aas[i].style.border = '3px solid #00e5ff';
+    }
+  }
+  await sleep(1400);
+  statusEl.textContent = '⑳ La proteína trabaja y se regula dinámicamente.';
+  await sleep(700);
+  await waitForStep();
+  markPhaseDone(20);
+}
+
+async function fase21() {
+  setPhase(21);
+  statusEl.textContent = '㉑ Mantenimiento y reparación de la proteína.';
+  explain('Si la proteína se desnaturaliza por estrés, las chaperonas (Hsp70 y Hsp90) la ayudan a recuperar su forma correcta.');
+  chapEl.style.opacity = 1;
+  chapEl.textContent = 'Hsp90';
+  chapEl.style.left = '76%'; chapEl.style.top = '52%';
+  await sleep(1400);
+  chapEl.style.opacity = 0;
+  chapEl.textContent = 'Hsp70';
+  await sleep(500);
+  await waitForStep();
+  markPhaseDone(21);
+}
+
+async function fase22() {
+  setPhase(22);
+  statusEl.textContent = '㉒ La proteína se marca con ubiquitina.';
+  explain('Cuando la proteína ya está dañada o no se necesita, se marca con ubiquitina (poliubiquitinación) para que el proteasoma la reconozca.');
+  ubEl.style.opacity = 1;
+  for (let i = 0; i < 3; i++) {
+    ubEl.style.transition = 'all 0.4s';
+    ubEl.style.left = (76 + i*3) + '%';
+    ubEl.style.top = (52 + i*3) + '%';
+    await sleep(400);
+  }
+  await sleep(600);
+  await waitForStep();
+  markPhaseDone(22);
+}
+
+async function fase23() {
+  setPhase(23);
+  statusEl.textContent = '㉓ La proteína se degrada.';
+  explain('El proteasoma degrada las proteínas ubiquitinadas hasta péptidos pequeños. Los lisosomas y la autofagia degradan proteínas de membrana, secretadas reabsorbidas o agregados.');
+  proteasome.style.opacity = 1;
+  proteasome.style.left = '80%'; proteasome.style.top = '62%';
+  lysosome.style.opacity = 1;
+  lysosome.style.left = '62%'; lysosome.style.top = '70%';
+  polyEl.style.transition = 'all 1.4s';
+  polyEl.style.left = '80%'; polyEl.style.top = '62%';
+  await sleep(1400);
+  polyEl.style.transition = 'all 0.8s';
+  polyEl.style.opacity = 0;
+  ubEl.style.opacity = 0;
+  await sleep(800);
+  statusEl.textContent = '㉓ Proteína degradada en péptidos pequeños.';
+  await sleep(600);
+  await waitForStep();
+  markPhaseDone(23);
+}
+
+async function fase24() {
+  setPhase(24);
+  statusEl.textContent = '㉔ Se reciclan los aminoácidos.';
+  explain('Los aminoácidos liberados vuelven al fondo común de la célula para sintetizar nuevas proteínas o usarse como energía.');
+  polyEl.style.opacity = 1;
+  polyEl.innerHTML = '';
+  for (let i = 0; i < 6; i++) {
+    const aa = document.createElement('div');
+    aa.className = 'aa';
+    aa.style.background = ['#ff7043','#ffca28','#66bb6a','#42a5f5','#ab47bc','#26a69a'][i];
+    aa.style.transition = 'all 0.5s';
+    polyEl.appendChild(aa);
+  }
+  polyEl.style.left = '55%'; polyEl.style.top = '62%';
+  await sleep(1000);
+  const aas = polyEl.querySelectorAll('.aa');
+  aas.forEach((aa, i) => {
+    setTimeout(() => {
+      aa.style.transform = `translate(${-30 - i*8}px, ${20 + i*6}px)`;
+      aa.style.opacity = 0.4;
+    }, 100 * i);
+  });
+  await sleep(1400);
+  statusEl.textContent = '㉔ Aminoácidos reciclados para nuevas proteínas.';
+  await sleep(700);
+  await waitForStep();
+  markPhaseDone(24);
+}
+
+async function fase25() {
+  setPhase(25);
+  statusEl.textContent = '㉕ Se degrada el ARN mensajero.';
+  explain('Para que la proteína deje de producirse, el ARN mensajero también se degrada: se acorta la cola de adeninas (desadenilación), se quita la caperuza (decapping) y las exonucleasas lo digieren. Si tenía errores, se activa la degradación mediada por mutaciones sin sentido (NMD).');
+  mrnaEl.style.opacity = 0.5;
+  capEl.style.opacity = 0;
+  poliAEl.style.opacity = 0;
+  await sleep(1200);
+  mrnaEl.style.transition = 'all 1s';
+  mrnaEl.style.opacity = 0;
+  await sleep(1000);
+  statusEl.textContent = '㉕ ARN degradado. El ciclo completo se cierra.';
+  await sleep(700);
+  markPhaseDone(25);
+}
+
+/* ============================================================
+   EVENTOS
+   ============================================================ */
+btnStart.addEventListener('click', startSim);
+btnPause.addEventListener('click', () => {
+  paused = !paused;
+  btnPause.textContent = paused ? '▶ Reanudar' : '⏸ Pausar';
+  if (paused) statusEl.textContent = '⏸ Simulación pausada';
+});
+btnStep.addEventListener('click', nextPhase);
+btnReset.addEventListener('click', reset);
+btnSpeed.addEventListener('click', () => {
+  speed = speed === 1 ? 2 : speed === 2 ? 4 : speed === 4 ? 0.5 : 1;
+  btnSpeed.textContent = `⏩ Velocidad: ${speed}x`;
+});
+
+/* Inicializar orgánulos */
+buildER();
+buildGolgi();
+reset();
+</script>
+</body>
+</html>
